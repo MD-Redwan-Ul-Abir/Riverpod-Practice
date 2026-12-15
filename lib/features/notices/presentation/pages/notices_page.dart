@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,16 +22,20 @@ class NoticesPage extends ConsumerStatefulWidget {
 
 class _NoticesPageState extends ConsumerState<NoticesPage> {
   Future<void> _markAsRead(NoticeEntity notice) async {
-    final success = await ref
-        .read(noticesProvider.notifier)
-        .markAsRead(notice.id);
+    final notifier = ref.read(noticesProvider.notifier);
+    if (notifier.isReadInFlight(notice.id)) return;
+
+    final success = await notifier.markAsRead(notice.id);
     if (!success && mounted) {
       _showSaveFailedSnackBar(() => _markAsRead(notice));
     }
   }
 
   Future<void> _markAllAsRead() async {
-    final success = await ref.read(noticesProvider.notifier).markAllAsRead();
+    final notifier = ref.read(noticesProvider.notifier);
+    if (notifier.markAllInFlight) return;
+
+    final success = await notifier.markAllAsRead();
     if (!success && mounted) {
       _showSaveFailedSnackBar(_markAllAsRead);
     }
@@ -41,42 +46,78 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: const Text('Couldn\'t save. Please try again.'),
-          action: SnackBarAction(label: 'Retry', onPressed: onRetry),
+          content: Text('saveFailed'.tr()),
+          action: SnackBarAction(label: 'retry'.tr(), onPressed: onRetry),
         ),
       );
+  }
+
+  void _cycleDebugMode() {
+    ref.read(debugModeProvider.notifier).cycle();
+  }
+
+  void _toggleLanguage() {
+    final nextLocale = context.locale.languageCode == 'bn'
+        ? const Locale('en')
+        : const Locale('bn');
+    context.setLocale(nextLocale);
   }
 
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
-    final debugFailure = ref.watch(debugFailureSwitchProvider);
+    final debugMode = ref.watch(debugModeProvider);
     final filter = ref.watch(noticeFilterControllerProvider);
+    final notifier = ref.watch(noticesProvider.notifier);
     final noticesAsync = ref.watch(noticesProvider);
     final filteredAsync = ref.watch(filteredNoticesProvider);
     final unreadCount =
         noticesAsync.value?.where((notice) => !notice.isRead).length ?? 0;
 
+    final markAllEnabled = unreadCount > 0 && !notifier.markAllInFlight;
+
+    final debugLabel = switch (debugMode) {
+      DebugMode.none => 'debugNone'.tr(),
+      DebugMode.failLoad => 'debugFailLoad'.tr(),
+      DebugMode.failSave => 'debugFailSave'.tr(),
+      DebugMode.emptyList => 'debugEmptyList'.tr(),
+    };
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notices'),
+        title: Text('appTitle'.tr()),
         actions: [
           if (unreadCount > 0)
             TextButton(
-              onPressed: _markAllAsRead,
-              child: const Text('Mark all read'),
+              onPressed: markAllEnabled ? _markAllAsRead : null,
+              child: Text('markAllRead'.tr()),
             ),
           IconButton(
-            tooltip: 'Simulate network error',
-            onPressed: () =>
-                ref.read(debugFailureSwitchProvider.notifier).toggle(),
+            tooltip: 'demoControls'.tr(),
+            onPressed: _cycleDebugMode,
             icon: Icon(
               Icons.bug_report_outlined,
-              color: debugFailure ? AppColors.error : null,
+              color: debugMode == DebugMode.none ? null : AppColors.error,
             ),
           ),
+          if (debugMode != DebugMode.none)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                debugLabel,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           IconButton(
-            tooltip: 'Toggle theme',
+            tooltip: 'toggleLanguage'.tr(),
+            onPressed: _toggleLanguage,
+            icon: const Icon(Icons.language_rounded),
+          ),
+          IconButton(
+            tooltip: 'toggleTheme'.tr(),
             onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
             icon: Icon(
               themeMode == ThemeMode.dark
@@ -103,12 +144,16 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
               ),
               data: (notices) {
                 if (notices.isEmpty) {
-                  return filter == NoticeFilter.unread
-                      ? const EmptyNoticesView(
-                          title: "You're all caught up",
-                          subtitle: 'You have no unread notices.',
-                        )
-                      : const EmptyNoticesView();
+                  if (filter == NoticeFilter.unread) {
+                    return const EmptyNoticesView(
+                      title: 'emptyUnreadTitle',
+                      subtitle: 'emptyUnreadSubtitle',
+                    );
+                  }
+                  return const EmptyNoticesView(
+                    title: 'emptyTitle',
+                    subtitle: 'emptySubtitle',
+                  );
                 }
                 return RefreshIndicator(
                   onRefresh: () => ref.read(noticesProvider.notifier).refresh(),

@@ -1,6 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/entities/notice_entity.dart';
@@ -16,9 +16,13 @@ class NoticeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.watch(noticesProvider.notifier);
     final isExpanded = notifier.expandedIds.contains(notice.id);
+    final isReadInFlight = notifier.isReadInFlight(notice.id);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final formattedDate = DateFormat.yMMMd().format(notice.publishedAt);
+    final isBn = context.locale.languageCode == 'bn';
+    final formattedDate = DateFormat.yMMMd(
+      context.locale.languageCode,
+    ).format(notice.publishedAt);
 
     final backgroundColor = notice.isRead
         ? (isDark ? AppColors.surfaceDark : AppColors.readCardBg)
@@ -29,6 +33,7 @@ class NoticeCard extends ConsumerWidget {
         : (isDark ? AppColors.primary : AppColors.unreadBorder);
 
     void handleTap() {
+      if (isReadInFlight) return;
       notifier.toggleExpanded(notice.id);
       if (!notice.isRead) {
         onMarkRead();
@@ -80,7 +85,7 @@ class NoticeCard extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'Unread',
+                      'new'.tr(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
@@ -108,14 +113,14 @@ class NoticeCard extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                notice.titleEn,
+                isBn ? notice.titleBn : notice.titleEn,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: notice.isRead ? FontWeight.w500 : FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                notice.bodyEn,
+                isBn ? notice.bodyBn : notice.bodyEn,
                 maxLines: isExpanded ? null : 2,
                 overflow: isExpanded ? null : TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(

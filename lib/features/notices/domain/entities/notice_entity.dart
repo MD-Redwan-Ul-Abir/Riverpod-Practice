@@ -1,6 +1,6 @@
 enum NoticeCategory { classes, exams, general }
 
-enum NoticeFilter { all, unread }
+enum NoticeFilter { all, unread, classes, exams, general }
 
 class NoticeEntity {
   const NoticeEntity({

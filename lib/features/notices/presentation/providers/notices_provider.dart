@@ -29,6 +29,12 @@ class NoticesNotifier extends _$NoticesNotifier {
   /// IDs of notices currently expanded in place.
   Set<String> get expandedIds => _expandedIds;
 
+  /// Whether a "mark all read" save is currently in flight.
+  bool get markAllInFlight => _markAllInFlight;
+
+  /// Whether a read save for [noticeId] is currently in flight.
+  bool isReadInFlight(String noticeId) => _inFlightReadIds.contains(noticeId);
+
   void toggleExpanded(String id) {
     if (_expandedIds.contains(id)) {
       _expandedIds.remove(id);
@@ -121,6 +127,12 @@ AsyncValue<List<NoticeEntity>> filteredNotices(Ref ref) {
     return switch (filter) {
       NoticeFilter.all => notices,
       NoticeFilter.unread => notices.where((n) => !n.isRead).toList(),
+      NoticeFilter.classes =>
+        notices.where((n) => n.category == NoticeCategory.classes).toList(),
+      NoticeFilter.exams =>
+        notices.where((n) => n.category == NoticeCategory.exams).toList(),
+      NoticeFilter.general =>
+        notices.where((n) => n.category == NoticeCategory.general).toList(),
     };
   });
 }

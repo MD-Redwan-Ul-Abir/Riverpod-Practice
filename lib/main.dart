@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,22 +13,28 @@ import 'features/notices/presentation/providers/notices_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        noticeRepositoryProvider.overrideWith((ref) {
-          return NoticeRepositoryImpl(
-            remoteDataSource: NoticeRemoteDataSourceImpl(
-              ref.watch(dioProvider),
-            ),
-            localStorage: ref.watch(localStorageProvider),
-          );
-        }),
-      ],
-      child: const MyApp(),
+    EasyLocalization(
+      supportedLocales: const [Locale('en'), Locale('bn')],
+      path: 'assets/translations/',
+      fallbackLocale: const Locale('en'),
+      child: ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          noticeRepositoryProvider.overrideWith((ref) {
+            return NoticeRepositoryImpl(
+              remoteDataSource: NoticeRemoteDataSourceImpl(
+                ref.watch(dioProvider),
+              ),
+              localStorage: ref.watch(localStorageProvider),
+            );
+          }),
+        ],
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -41,11 +48,14 @@ class MyApp extends ConsumerWidget {
     final router = ref.watch(goRouterProvider);
 
     return MaterialApp.router(
-      title: 'Notices',
+      title: 'appTitle'.tr(),
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
     );
   }
 }
