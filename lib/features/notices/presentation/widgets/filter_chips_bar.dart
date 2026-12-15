@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/notice_entity.dart';
@@ -7,10 +6,12 @@ class FilterChipsBar extends StatelessWidget {
   const FilterChipsBar({
     super.key,
     required this.selectedFilter,
+    required this.unreadCount,
     required this.onSelected,
   });
 
   final NoticeFilter selectedFilter;
+  final int unreadCount;
   final ValueChanged<NoticeFilter> onSelected;
 
   @override
@@ -26,7 +27,16 @@ class FilterChipsBar extends StatelessWidget {
           final filter = NoticeFilter.values[index];
           final isSelected = filter == selectedFilter;
           return ChoiceChip(
-            label: Text(filter.name.tr()),
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(filter.name.toUpperCase()),
+                if (filter == NoticeFilter.unread && unreadCount > 0) ...[
+                  const SizedBox(width: 6),
+                  Badge(label: Text('$unreadCount')),
+                ],
+              ],
+            ),
             selected: isSelected,
             onSelected: (_) => onSelected(filter),
           );

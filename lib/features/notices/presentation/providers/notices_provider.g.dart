@@ -86,7 +86,7 @@ final class NoticesNotifierProvider
   NoticesNotifier create() => NoticesNotifier();
 }
 
-String _$noticesNotifierHash() => r'52350c4814514f9c3db584adbcc5d9dceb76dc9f';
+String _$noticesNotifierHash() => r'745dd604e0a88e46f2cbf009a70a7aab74cbb985';
 
 abstract class _$NoticesNotifier extends $AsyncNotifier<List<NoticeEntity>> {
   FutureOr<List<NoticeEntity>> build();

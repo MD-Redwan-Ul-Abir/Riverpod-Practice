@@ -10,9 +10,7 @@ class NoticeSkeletonList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final shimmerColor = isDark
-        ? AppColors.cardDark
-        : AppColors.lightGrey;
+    final shimmerColor = isDark ? AppColors.cardDark : AppColors.lightGrey;
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'mock_notices_data.dart';
 
-/// Debug switch to simulate network failures in the mock Dio interceptor.
 class DebugFailureSwitchNotifier extends Notifier<bool> {
   @override
   bool build() => false;
@@ -17,20 +16,22 @@ final debugFailureSwitchProvider =
       DebugFailureSwitchNotifier.new,
     );
 
-/// Intercepts `/notices` requests and serves mock JSON with optional failure.
 class _MockNoticesInterceptor extends Interceptor {
   _MockNoticesInterceptor(this.ref);
 
   final Ref ref;
+
+  static const Duration _mockDelay = Duration(seconds: 5);
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(_mockDelay);
 
     if (ref.read(debugFailureSwitchProvider)) {
+      ref.read(debugFailureSwitchProvider.notifier).setEnabled(false);
       handler.reject(
         DioException(
           requestOptions: options,
@@ -46,12 +47,63 @@ class _MockNoticesInterceptor extends Interceptor {
       return;
     }
 
-    if (options.path == '/notices' && options.method == 'GET') {
+    final path = options.path;
+
+    if (path == '/notices' && options.method == 'GET') {
+      final rawNotices = await MockNoticesData.loadNoticesJson();
+      var notices = rawNotices.map((notice) {
+        final copy = Map<String, dynamic>.from(notice);
+        copy['is_read'] = MockNoticesData.inMemoryReadIds.contains(copy['id']);
+        return copy;
+      }).toList();
+
+      if (options.queryParameters['filter'] == 'unread') {
+        notices = notices
+            .where((notice) => notice['is_read'] == false)
+            .toList();
+      }
+
       handler.resolve(
         Response<dynamic>(
           requestOptions: options,
           statusCode: 200,
-          data: MockNoticesData.starterNoticesJson,
+          data: {
+            'server_time': DateTime.now().toUtc().toIso8601String(),
+            'notices': notices,
+          },
+        ),
+      );
+      return;
+    }
+
+    if (path == '/notices/read-all' && options.method == 'POST') {
+      final rawNotices = await MockNoticesData.loadNoticesJson();
+      final allIds = rawNotices
+          .map((notice) => notice['id'] as String)
+          .toList();
+      final updated = allIds
+          .where((id) => !MockNoticesData.inMemoryReadIds.contains(id))
+          .length;
+      MockNoticesData.inMemoryReadIds.addAll(allIds);
+      handler.resolve(
+        Response<dynamic>(
+          requestOptions: options,
+          statusCode: 200,
+          data: {'updated': updated},
+        ),
+      );
+      return;
+    }
+
+    final readMatch = RegExp(r'^/notices/([^/]+)/read$').firstMatch(path);
+    if (readMatch != null && options.method == 'POST') {
+      final id = readMatch.group(1)!;
+      MockNoticesData.inMemoryReadIds.add(id);
+      handler.resolve(
+        Response<dynamic>(
+          requestOptions: options,
+          statusCode: 200,
+          data: {'id': id, 'is_read': true},
         ),
       );
       return;

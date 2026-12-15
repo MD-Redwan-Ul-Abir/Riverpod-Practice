@@ -1,26 +1,24 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/entities/notice_entity.dart';
+import '../providers/notices_provider.dart';
 
-class NoticeCard extends StatelessWidget {
-  const NoticeCard({
-    super.key,
-    required this.notice,
-    required this.onToggleRead,
-  });
+class NoticeCard extends ConsumerWidget {
+  const NoticeCard({super.key, required this.notice, required this.onMarkRead});
 
   final NoticeEntity notice;
-  final VoidCallback onToggleRead;
+  final VoidCallback onMarkRead;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.watch(noticesProvider.notifier);
+    final isExpanded = notifier.expandedIds.contains(notice.id);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final formattedDate = DateFormat.yMMMd(
-      context.locale.languageCode,
-    ).format(notice.publishedAt);
+    final formattedDate = DateFormat.yMMMd().format(notice.publishedAt);
 
     final backgroundColor = notice.isRead
         ? (isDark ? AppColors.surfaceDark : AppColors.readCardBg)
@@ -30,6 +28,13 @@ class NoticeCard extends StatelessWidget {
         ? theme.colorScheme.outline
         : (isDark ? AppColors.primary : AppColors.unreadBorder);
 
+    void handleTap() {
+      notifier.toggleExpanded(notice.id);
+      if (!notice.isRead) {
+        onMarkRead();
+      }
+    }
+
     return Card(
       color: backgroundColor,
       shape: RoundedRectangleBorder(
@@ -38,7 +43,7 @@ class NoticeCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: onToggleRead,
+        onTap: handleTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -52,32 +57,37 @@ class NoticeCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: notice.isImportant
-                          ? AppColors.error.withValues(alpha: 0.12)
-                          : AppColors.primarySoft,
+                      color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      notice.category.name.tr(),
+                      notice.category.name.toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: notice.isImportant
-                            ? AppColors.error
-                            : AppColors.primary,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
                   const Spacer(),
-                  if (!notice.isRead)
+                  if (!notice.isRead) ...[
                     Container(
                       width: 9,
                       height: 9,
-                      margin: const EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(
+                      margin: const EdgeInsets.only(right: 6),
+                      decoration: const BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
+                    Text(
+                      'Unread',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Text(
                     formattedDate,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -86,38 +96,32 @@ class NoticeCard extends StatelessWidget {
                           : AppColors.mutedText,
                     ),
                   ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    isExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 20,
+                    color: AppColors.mutedText,
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
-                notice.title,
+                notice.titleEn,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: notice.isRead ? FontWeight.w500 : FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                notice.body,
+                notice.bodyEn,
+                maxLines: isExpanded ? null : 2,
+                overflow: isExpanded ? null : TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: isDark
                       ? AppColors.lightTextDark
                       : AppColors.lightTextColor,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: onToggleRead,
-                  icon: Icon(
-                    notice.isRead
-                        ? Icons.mark_email_unread_outlined
-                        : Icons.done_all_rounded,
-                    size: 18,
-                  ),
-                  label: Text(
-                    notice.isRead ? 'markAsUnread'.tr() : 'markAsRead'.tr(),
-                  ),
                 ),
               ),
             ],

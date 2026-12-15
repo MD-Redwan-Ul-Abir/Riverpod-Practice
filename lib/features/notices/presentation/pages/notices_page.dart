@@ -1,7 +1,7 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/network/dio_provider.dart';
 import '../../domain/entities/notice_entity.dart';
@@ -41,17 +41,10 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('saveFailed'.tr()),
-          action: SnackBarAction(label: 'retry'.tr(), onPressed: onRetry),
+          content: const Text('Couldn\'t save. Please try again.'),
+          action: SnackBarAction(label: 'Retry', onPressed: onRetry),
         ),
       );
-  }
-
-  Future<void> _toggleLanguage() async {
-    final nextLocale = context.locale.languageCode == 'bn'
-        ? const Locale('en')
-        : const Locale('bn');
-    await context.setLocale(nextLocale);
   }
 
   @override
@@ -66,29 +59,24 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('appTitle'.tr()),
+        title: const Text('Notices'),
         actions: [
           if (unreadCount > 0)
             TextButton(
               onPressed: _markAllAsRead,
-              child: Text('markAllRead'.tr()),
+              child: const Text('Mark all read'),
             ),
           IconButton(
-            tooltip: 'simulateError'.tr(),
+            tooltip: 'Simulate network error',
             onPressed: () =>
                 ref.read(debugFailureSwitchProvider.notifier).toggle(),
             icon: Icon(
               Icons.bug_report_outlined,
-              color: debugFailure ? Colors.red : null,
+              color: debugFailure ? AppColors.error : null,
             ),
           ),
           IconButton(
-            tooltip: 'toggleLanguage'.tr(),
-            onPressed: _toggleLanguage,
-            icon: const Icon(Icons.language_rounded),
-          ),
-          IconButton(
-            tooltip: 'toggleTheme'.tr(),
+            tooltip: 'Toggle theme',
             onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
             icon: Icon(
               themeMode == ThemeMode.dark
@@ -103,8 +91,9 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
           FilterChipsBar(
             selectedFilter: filter,
             unreadCount: unreadCount,
-            onSelected: (selected) =>
-                ref.read(noticeFilterControllerProvider.notifier).setFilter(selected),
+            onSelected: (selected) => ref
+                .read(noticeFilterControllerProvider.notifier)
+                .setFilter(selected),
           ),
           Expanded(
             child: filteredAsync.when(
@@ -116,8 +105,8 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
                 if (notices.isEmpty) {
                   return filter == NoticeFilter.unread
                       ? const EmptyNoticesView(
-                          titleKey: 'emptyUnreadTitle',
-                          subtitleKey: 'emptyUnreadSubtitle',
+                          title: "You're all caught up",
+                          subtitle: 'You have no unread notices.',
                         )
                       : const EmptyNoticesView();
                 }

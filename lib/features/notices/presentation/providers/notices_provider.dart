@@ -1,26 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../core/network/dio_provider.dart';
-import '../../../../core/storage/local_storage_provider.dart';
-import '../../data/datasources/notice_remote_datasource.dart';
-import '../../data/repositories/notice_repository_impl.dart';
 import '../../domain/entities/notice_entity.dart';
 import '../../domain/repositories/notice_repository.dart';
 
 part 'notices_provider.g.dart';
 
-@riverpod
-NoticeRemoteDataSource noticeRemoteDataSource(Ref ref) {
-  return NoticeRemoteDataSourceImpl(ref.watch(dioProvider));
-}
-
-@riverpod
-NoticeRepository noticeRepository(Ref ref) {
-  return NoticeRepositoryImpl(
-    remoteDataSource: ref.watch(noticeRemoteDataSourceProvider),
-    localStorage: ref.watch(localStorageProvider),
+final noticeRepositoryProvider = Provider<NoticeRepository>((ref) {
+  throw UnimplementedError(
+    'noticeRepositoryProvider must be overridden in ProviderScope',
   );
-}
+});
 
 @riverpod
 class NoticeFilterController extends _$NoticeFilterController {
@@ -32,32 +22,93 @@ class NoticeFilterController extends _$NoticeFilterController {
 
 @riverpod
 class NoticesNotifier extends _$NoticesNotifier {
+  final Set<String> _inFlightReadIds = {};
+  final Set<String> _expandedIds = {};
+  bool _markAllInFlight = false;
+
+  /// IDs of notices currently expanded in place.
+  Set<String> get expandedIds => _expandedIds;
+
+  void toggleExpanded(String id) {
+    if (_expandedIds.contains(id)) {
+      _expandedIds.remove(id);
+    } else {
+      _expandedIds.add(id);
+    }
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(List<NoticeEntity>.from(current));
+    }
+  }
+
   @override
   Future<List<NoticeEntity>> build() async {
     final repository = ref.watch(noticeRepositoryProvider);
     return repository.fetchNotices();
   }
 
-  Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(noticeRepositoryProvider).fetchNotices(),
-    );
+  Future<bool> refresh() async {
+    try {
+      final notices = await ref.read(noticeRepositoryProvider).fetchNotices();
+      state = AsyncData(notices);
+      return true;
+    } catch (error, stackTrace) {
+      if (!state.hasValue) {
+        state = AsyncError<List<NoticeEntity>>(error, stackTrace);
+      }
+      return false;
+    }
   }
 
-  Future<void> toggleRead(NoticeEntity notice) async {
-    final nextRead = !notice.isRead;
-    await ref
-        .read(noticeRepositoryProvider)
-        .toggleReadStatus(notice.id, isRead: nextRead);
-
+  Future<bool> markAsRead(String noticeId) async {
     final current = state.value;
-    if (current == null) return;
+    if (current == null) return false;
 
+    final target = current.where((notice) => notice.id == noticeId).firstOrNull;
+    if (target == null || target.isRead) return true;
+    if (_inFlightReadIds.contains(noticeId)) return true;
+
+    _inFlightReadIds.add(noticeId);
     state = AsyncData([
-      for (final item in current)
-        if (item.id == notice.id) item.copyWith(isRead: nextRead) else item,
+      for (final notice in current)
+        if (notice.id == noticeId) notice.copyWith(isRead: true) else notice,
     ]);
+
+    try {
+      await ref.read(noticeRepositoryProvider).markAsRead(noticeId);
+      return true;
+    } catch (_) {
+      state = AsyncData(current);
+      return false;
+    } finally {
+      _inFlightReadIds.remove(noticeId);
+    }
+  }
+
+  Future<bool> markAllAsRead() async {
+    final current = state.value;
+    if (current == null || _markAllInFlight) return true;
+
+    final unreadIds = [
+      for (final notice in current)
+        if (!notice.isRead) notice.id,
+    ];
+    if (unreadIds.isEmpty) return true;
+
+    _markAllInFlight = true;
+    state = AsyncData([
+      for (final notice in current) notice.copyWith(isRead: true),
+    ]);
+
+    try {
+      await ref.read(noticeRepositoryProvider).markAllAsRead(unreadIds);
+      return true;
+    } catch (_) {
+      state = AsyncData(current);
+      return false;
+    } finally {
+      _markAllInFlight = false;
+    }
   }
 }
 
@@ -70,11 +121,6 @@ AsyncValue<List<NoticeEntity>> filteredNotices(Ref ref) {
     return switch (filter) {
       NoticeFilter.all => notices,
       NoticeFilter.unread => notices.where((n) => !n.isRead).toList(),
-      NoticeFilter.important => notices.where((n) => n.isImportant).toList(),
-      NoticeFilter.academic =>
-        notices.where((n) => n.category == NoticeCategory.academic).toList(),
-      NoticeFilter.general =>
-        notices.where((n) => n.category == NoticeCategory.general).toList(),
     };
   });
 }

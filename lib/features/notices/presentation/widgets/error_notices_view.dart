@@ -1,13 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 
 class ErrorNoticesView extends StatelessWidget {
-  const ErrorNoticesView({super.key, required this.onRetry, this.message});
+  const ErrorNoticesView({super.key, required this.onRetry});
 
   final VoidCallback onRetry;
-  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +23,7 @@ class ErrorNoticesView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'errorTitle'.tr(),
+              'Failed to load notices',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -33,7 +31,7 @@ class ErrorNoticesView extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              message ?? 'errorSubtitle'.tr(),
+              'Something went wrong while fetching notices. Please try again.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.mutedText,
               ),
@@ -43,7 +41,7 @@ class ErrorNoticesView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: Text('retry'.tr()),
+              label: const Text('Retry'),
             ),
           ],
         ),

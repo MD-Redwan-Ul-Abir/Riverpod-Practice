@@ -1,42 +1,37 @@
-enum NoticeCategory { academic, general, important }
+enum NoticeCategory { classes, exams, general }
 
-enum NoticeFilter { all, unread, important, academic, general }
+enum NoticeFilter { all, unread }
 
 class NoticeEntity {
   const NoticeEntity({
     required this.id,
-    required this.title,
-    required this.body,
     required this.category,
-    required this.isImportant,
+    required this.titleEn,
+    required this.titleBn,
+    required this.bodyEn,
+    required this.bodyBn,
     required this.publishedAt,
     required this.isRead,
   });
 
   final String id;
-  final String title;
-  final String body;
   final NoticeCategory category;
-  final bool isImportant;
+  final String titleEn;
+  final String titleBn;
+  final String bodyEn;
+  final String bodyBn;
   final DateTime publishedAt;
   final bool isRead;
 
-  NoticeEntity copyWith({
-    String? id,
-    String? title,
-    String? body,
-    NoticeCategory? category,
-    bool? isImportant,
-    DateTime? publishedAt,
-    bool? isRead,
-  }) {
+  NoticeEntity copyWith({bool? isRead}) {
     return NoticeEntity(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      body: body ?? this.body,
-      category: category ?? this.category,
-      isImportant: isImportant ?? this.isImportant,
-      publishedAt: publishedAt ?? this.publishedAt,
+      id: id,
+      category: category,
+      titleEn: titleEn,
+      titleBn: titleBn,
+      bodyEn: bodyEn,
+      bodyBn: bodyBn,
+      publishedAt: publishedAt,
       isRead: isRead ?? this.isRead,
     );
   }

@@ -1,30 +1,25 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:riverpod_practice/main.dart';
+import 'package:riverpod_practice/features/notices/data/models/notice_model.dart';
+import 'package:riverpod_practice/features/notices/domain/entities/notice_entity.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('NoticeModel maps category and localized fields to entity', () {
+    final model = NoticeModel.fromJson({
+      'id': 'n_001',
+      'category': 'classes',
+      'title_en': 'Class rescheduled',
+      'title_bn': 'ক্লাসের সময় পরিবর্তন',
+      'body_en': "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      'body_bn': 'আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।',
+      'published_at': '2026-12-15T09:45:00.000Z',
+      'is_read': false,
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final entity = model.toEntity();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(entity.category, NoticeCategory.classes);
+    expect(entity.titleEn, 'Class rescheduled');
+    expect(entity.isRead, isFalse);
+    expect(entity.copyWith(isRead: true).isRead, isTrue);
   });
 }

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "n_001",
+    "category": "classes",
+    "title_en": "Class rescheduled",
+    "title_bn": "ক্লাসের সময় পরিবর্তন",
+    "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+    "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+    "published_at": "2026-12-15T09:45:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_002",
+    "category": "general",
+    "title_en": "Holiday notice",
+    "title_bn": "ছুটির বিজ্ঞপ্তি",
+    "body_en": "Classes will be off on Monday for the national holiday.",
+    "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+    "published_at": "2026-12-14T11:59:59.000Z",
+    "is_read": true
+  },
+  {
+    "id": "n_003",
+    "category": "exams",
+    "title_en": "Exam reminder",
+    "title_bn": "পরীক্ষার অনুস্মারক",
+    "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+    "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+    "published_at": "2026-12-13T16:00:01.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_004",
+    "category": "general",
+    "title_en": "App update available",
+    "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+    "body_en": "Update the app to get the latest fixes and features.",
+    "body_bn": "সবশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+    "published_at": "2026-12-12T17:30:00.000Z",
+    "is_read": true
+  },
+  {
+    "id": "n_005",
+    "category": "classes",
+    "title_en": "Live class recording available",
+    "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+    "body_en": "Yesterday's English class recording is now available.",
+    "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+    "published_at": "2026-12-11T19:00:00.000Z",
+    "is_read": true
+  },
+  {
+    "id": "n_006",
+    "category": "classes",
+    "title_en": "Assignment deadline extended",
+    "title_bn": "অ্যাসাইনমেন্ট জমার সময় বাড়ানো হয়েছে",
+    "body_en": "The assignment deadline is extended to Friday, 11:59 PM.",
+    "body_bn": "অ্যাসাইনমেন্ট জমার শেষ সময় শুক্রবার রাত ১১টা ৫৯ মিনিট পর্যন্ত বাড়ানো হয়েছে।",
+    "published_at": "2026-12-11T10:15:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_007",
+    "category": "general",
+    "title_en": "Cafeteria menu updated",
+    "title_bn": "ক্যাফেটেরিয়ার মেনু আপডেট",
+    "body_en": "This week's cafeteria menu has been updated on the notice board.",
+    "body_bn": "এ সপ্তাহের ক্যাফেটেরিয়ার মেনু নোটিশ বোর্ডে আপডেট করা হয়েছে।",
+    "published_at": "2026-12-10T13:20:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_008",
+    "category": "classes",
+    "title_en": "Guest lecture on Friday",
+    "title_bn": "শুক্রবারে অতিথি বক্তৃতা",
+    "body_en": "A guest lecture on career planning will be held on Friday at 3 PM in Hall 2.",
+    "body_bn": "শুক্রবার বিকাল ৩টায় হল ২-এ ক্যারিয়ার পরিকল্পনা নিয়ে অতিথি বক্তৃতা হবে।",
+    "published_at": "2026-12-10T09:00:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_009",
+    "category": "exams",
+    "title_en": "Admit card collection",
+    "title_bn": "প্রবেশপত্র সংগ্রহ",
+    "body_en": "Collect your exam admit card from the exam control office before Thursday.",
+    "body_bn": "বৃহস্পতিবারের আগে পরীক্ষা নিয়ন্ত্রণ অফিস থেকে প্রবেশপত্র সংগ্রহ করুন।",
+    "published_at": "2026-12-09T15:45:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_010",
+    "category": "general",
+    "title_en": "Library book return reminder",
+    "title_bn": "লাইব্রেরির বই ফেরতের অনুস্মারক",
+    "body_en": "Please return borrowed books before the exam week begins.",
+    "body_bn": "পরীক্ষার সপ্তাহ শুরুর আগে ধার করা বই ফেরত দিন।",
+    "published_at": "2026-12-09T11:30:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_011",
+    "category": "classes",
+    "title_en": "Workshop registration open",
+    "title_bn": "ওয়ার্কশপে রেজিস্ট্রেশন চলছে",
+    "body_en": "Registration is open for the Flutter basics workshop this weekend.",
+    "body_bn": "এই সপ্তাহান্তে ফ্লাটার বেসিক ওয়ার্কশপে রেজিস্ট্রেশন চলছে।",
+    "published_at": "2026-12-08T14:05:00.000Z",
+    "is_read": false
+  },
+  {
+    "id": "n_012",
+    "category": "exams",
+    "title_en": "Result published",
+    "title_bn": "ফলাফল প্রকাশিত",
+    "body_en": "The semester result has been published. Check the student portal.",
+    "body_bn": "সেমিস্টারের ফলাফল প্রকাশিত হয়েছে। শিক্ষার্থী পোর্টালে দেখুন।",
+    "published_at": "2026-12-08T08:00:00.000Z",
+    "is_read": false
+  }
+]

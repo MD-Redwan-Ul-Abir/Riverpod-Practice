@@ -6,36 +6,39 @@ import '../datasources/notice_remote_datasource.dart';
 
 class NoticeRepositoryImpl implements NoticeRepository {
   const NoticeRepositoryImpl({
-    required NoticeRemoteDataSource remoteDataSource,
-    required LocalStorageService localStorage,
-  }) : _remoteDataSource = remoteDataSource,
-       _localStorage = localStorage;
+    required this.remoteDataSource,
+    required this.localStorage,
+  });
 
-  final NoticeRemoteDataSource _remoteDataSource;
-  final LocalStorageService _localStorage;
+  final NoticeRemoteDataSource remoteDataSource;
+  final LocalStorageService localStorage;
 
   @override
   Future<List<NoticeEntity>> fetchNotices() async {
-    final models = await _remoteDataSource.fetchNotices();
-    final persistedReadIds = _localStorage.getReadNoticeIds();
-    final combinedReadIds = {
-      ...MockNoticesData.inMemoryReadIds,
-      ...persistedReadIds,
-    };
+    final models = await remoteDataSource.fetchNotices();
+    final persistedReadIds = localStorage.getReadNoticeIds();
 
-    return models
-        .map((model) => model.toEntity(isRead: combinedReadIds.contains(model.id)))
-        .toList();
+    return models.map((model) {
+      final entity = model.toEntity();
+      if (persistedReadIds.contains(entity.id)) {
+        return entity.copyWith(isRead: true);
+      }
+      return entity;
+    }).toList();
   }
 
   @override
-  Future<void> toggleReadStatus(String noticeId, {required bool isRead}) async {
-    if (isRead) {
-      MockNoticesData.inMemoryReadIds.add(noticeId);
-      await _localStorage.markNoticeRead(noticeId);
-    } else {
-      MockNoticesData.inMemoryReadIds.remove(noticeId);
-      await _localStorage.markNoticeUnread(noticeId);
-    }
+  Future<void> markAsRead(String noticeId) async {
+    await remoteDataSource.markAsRead(noticeId);
+    MockNoticesData.inMemoryReadIds.add(noticeId);
+    await localStorage.markNoticeRead(noticeId);
+  }
+
+  @override
+  Future<void> markAllAsRead(List<String> unreadIds) async {
+    await remoteDataSource.markAllAsRead();
+    MockNoticesData.inMemoryReadIds.addAll(unreadIds);
+    final combined = {...localStorage.getReadNoticeIds(), ...unreadIds};
+    await localStorage.saveReadNoticeIds(combined);
   }
 }

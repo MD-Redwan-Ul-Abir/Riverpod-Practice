@@ -11,29 +11,32 @@ abstract class NoticeModel with _$NoticeModel {
 
   const factory NoticeModel({
     required String id,
-    required String title,
-    required String body,
     required String category,
-    @Default(false) bool isImportant,
-    required DateTime publishedAt,
+    @JsonKey(name: 'title_en') required String titleEn,
+    @JsonKey(name: 'title_bn') required String titleBn,
+    @JsonKey(name: 'body_en') required String bodyEn,
+    @JsonKey(name: 'body_bn') required String bodyBn,
+    @JsonKey(name: 'published_at') required DateTime publishedAt,
+    @JsonKey(name: 'is_read') @Default(false) bool isRead,
   }) = _NoticeModel;
 
   factory NoticeModel.fromJson(Map<String, dynamic> json) =>
       _$NoticeModelFromJson(json);
 
-  NoticeEntity toEntity({required bool isRead}) {
+  NoticeEntity toEntity() {
     final parsedCategory = switch (category.toLowerCase()) {
-      'academic' => NoticeCategory.academic,
-      'important' => NoticeCategory.important,
+      'classes' => NoticeCategory.classes,
+      'exams' => NoticeCategory.exams,
       _ => NoticeCategory.general,
     };
 
     return NoticeEntity(
       id: id,
-      title: title,
-      body: body,
       category: parsedCategory,
-      isImportant: isImportant,
+      titleEn: titleEn,
+      titleBn: titleBn,
+      bodyEn: bodyEn,
+      bodyBn: bodyBn,
       publishedAt: publishedAt,
       isRead: isRead,
     );
