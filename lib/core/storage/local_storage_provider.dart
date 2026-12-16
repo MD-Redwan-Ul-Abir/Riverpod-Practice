@@ -7,6 +7,7 @@ class LocalStorageService {
 
   final SharedPreferences _prefs;
   static const String _readIdsKey = 'read_notice_ids';
+  static const String _deletedIdsKey = 'deleted_notice_ids';
 
   Set<String> getReadNoticeIds() {
     final list = _prefs.getStringList(_readIdsKey) ?? const <String>[];
@@ -25,6 +26,20 @@ class LocalStorageService {
   Future<void> markNoticeUnread(String id) async {
     final ids = getReadNoticeIds()..remove(id);
     await saveReadNoticeIds(ids);
+  }
+
+  Set<String> getDeletedNoticeIds() {
+    final list = _prefs.getStringList(_deletedIdsKey) ?? const <String>[];
+    return list.toSet();
+  }
+
+  Future<void> saveDeletedNoticeIds(Set<String> ids) async {
+    await _prefs.setStringList(_deletedIdsKey, ids.toList());
+  }
+
+  Future<void> markNoticeDeleted(String id) async {
+    final ids = getDeletedNoticeIds()..add(id);
+    await saveDeletedNoticeIds(ids);
   }
 }
 

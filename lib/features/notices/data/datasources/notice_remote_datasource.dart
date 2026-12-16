@@ -6,6 +6,7 @@ abstract class NoticeRemoteDataSource {
   Future<List<NoticeModel>> fetchNotices({bool unreadOnly = false});
   Future<void> markAsRead(String id);
   Future<void> markAllAsRead();
+  Future<void> deleteNotice(String id);
 }
 
 class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
@@ -37,5 +38,10 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
   @override
   Future<void> markAllAsRead() async {
     await _dio.post<dynamic>('/notices/read-all');
+  }
+
+  @override
+  Future<void> deleteNotice(String id) async {
+    await _dio.delete<dynamic>('/notices/$id');
   }
 }

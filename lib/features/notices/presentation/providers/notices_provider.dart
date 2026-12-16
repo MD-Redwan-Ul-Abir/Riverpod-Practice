@@ -24,6 +24,7 @@ class NoticeFilterController extends _$NoticeFilterController {
 class NoticesNotifier extends _$NoticesNotifier {
   final Set<String> _inFlightReadIds = {};
   final Set<String> _expandedIds = {};
+  final Set<String> _inFlightDeleteIds = {};
   bool _markAllInFlight = false;
 
   /// IDs of notices currently expanded in place.
@@ -34,6 +35,9 @@ class NoticesNotifier extends _$NoticesNotifier {
 
   /// Whether a read save for [noticeId] is currently in flight.
   bool isReadInFlight(String noticeId) => _inFlightReadIds.contains(noticeId);
+
+  /// Whether a delete save for [noticeId] is currently in flight.
+  bool isDeleteInFlight(String noticeId) => _inFlightDeleteIds.contains(noticeId);
 
   void toggleExpanded(String id) {
     if (_expandedIds.contains(id)) {
@@ -114,6 +118,26 @@ class NoticesNotifier extends _$NoticesNotifier {
       return false;
     } finally {
       _markAllInFlight = false;
+    }
+  }
+
+  Future<bool> deleteNotice(String noticeId) async {
+    final current = state.value;
+    if (current == null) return false;
+    if (_inFlightDeleteIds.contains(noticeId)) return true;
+
+    _inFlightDeleteIds.add(noticeId);
+    final originalNotices = List<NoticeEntity>.from(current);
+    state = AsyncData(current.where((notice) => notice.id != noticeId).toList());
+
+    try {
+      await ref.read(noticeRepositoryProvider).deleteNotice(noticeId);
+      return true;
+    } catch (_) {
+      state = AsyncData(originalNotices);
+      return false;
+    } finally {
+      _inFlightDeleteIds.remove(noticeId);
     }
   }
 }

@@ -41,6 +41,16 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
     }
   }
 
+  Future<void> _deleteNotice(NoticeEntity notice) async {
+    final notifier = ref.read(noticesProvider.notifier);
+    if (notifier.isDeleteInFlight(notice.id)) return;
+
+    final success = await notifier.deleteNotice(notice.id);
+    if (!success && mounted) {
+      _showSaveFailedSnackBar(() => _deleteNotice(notice));
+    }
+  }
+
   void _showSaveFailedSnackBar(VoidCallback onRetry) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -166,6 +176,7 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
                       return NoticeCard(
                         notice: notice,
                         onMarkRead: () => _markAsRead(notice),
+                        onDelete: () => _deleteNotice(notice),
                       );
                     },
                   ),

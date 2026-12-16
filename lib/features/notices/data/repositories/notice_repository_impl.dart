@@ -17,14 +17,18 @@ class NoticeRepositoryImpl implements NoticeRepository {
   Future<List<NoticeEntity>> fetchNotices() async {
     final models = await remoteDataSource.fetchNotices();
     final persistedReadIds = localStorage.getReadNoticeIds();
+    final persistedDeletedIds = localStorage.getDeletedNoticeIds();
 
     return models.map((model) {
       final entity = model.toEntity();
+      if (persistedDeletedIds.contains(entity.id)) {
+        return null;
+      }
       if (persistedReadIds.contains(entity.id)) {
         return entity.copyWith(isRead: true);
       }
       return entity;
-    }).toList();
+    }).whereType<NoticeEntity>().toList();
   }
 
   @override
@@ -40,5 +44,11 @@ class NoticeRepositoryImpl implements NoticeRepository {
     MockNoticesData.inMemoryReadIds.addAll(unreadIds);
     final combined = {...localStorage.getReadNoticeIds(), ...unreadIds};
     await localStorage.saveReadNoticeIds(combined);
+  }
+
+  @override
+  Future<void> deleteNotice(String noticeId) async {
+    await remoteDataSource.deleteNotice(noticeId);
+    await localStorage.markNoticeDeleted(noticeId);
   }
 }
